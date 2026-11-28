@@ -61,7 +61,7 @@ public class Song {
 
     public void setCategory(String category){
 
-        if(category == null && category.trim().isEmpty()){
+        if(category == null || category.trim().isEmpty()){
 
             this.category = null;
 
