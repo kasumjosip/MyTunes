@@ -61,11 +61,13 @@ public class Song {
 
     public void setCategory(String category){
 
-        if(category != null && !category.trim().isEmpty()){
+        if(category == null && category.trim().isEmpty()){
+
+            this.category = null;
+
+        }else{
 
             this.category = category.trim();
-        }else{
-            throw new IllegalArgumentException("Invalid category.");
         }
     }
 
@@ -90,7 +92,7 @@ public class Song {
 
     public int getMinutes(){
 
-        return min;
+        return min ;
 
     }
 
