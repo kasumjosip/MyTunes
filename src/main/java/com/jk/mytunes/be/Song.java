@@ -1,25 +1,31 @@
 package com.jk.mytunes.be;
 
-import java.io.File;
-import java.util.Locale;
+
 
 public class Song {
 
     private String title;
     private String  artist;
     private String category;
-    private int min;
-    private int sec;
-    private File songFile;
+    private int durationInSec;
+    private String songFilePath;
+    private int id;
 
 
-    public Song( String title, String artist, String category, int min, int sec, File file){
+    public Song( String title, String artist, String category, int duration, String songFilePath){
 
         setTitle(title);
         setArtist(artist);
         setCategory(category);
-        setTime(min,sec);
-        setSongFile(file);
+        setDuration(duration);
+        setSongFilePath(songFilePath);
+
+    }
+    public Song( String title, String artist, String category, int duration, String songFilePath, int id){
+
+        this(title, artist, category, duration,songFilePath);
+        setId(id);
+
 
     }
 
@@ -79,54 +85,57 @@ public class Song {
 
 
 
-    public void setTime(int min,int sec){
+    public void setDuration(int duration){
 
-        if((min == 0 && sec >0 && sec < 60) || min > 0 && sec>=0 && sec < 60){
+        if(duration > 0){
 
-            this.min = min;
-            this.sec = sec;
+            this.durationInSec = duration;
         }else{
             throw new IllegalArgumentException("Invalid time.");
         }
     }
 
-    public int getMinutes(){
+    public int getDuration(){
 
-        return min ;
 
-    }
-
-    public int getSeconds(){
-
-        return sec;
+        return durationInSec;
 
     }
 
 
 
-    public void setSongFile(File file){
+    public void setSongFilePath(String filePath){
 
-        if(file != null && file.exists() && file.isFile()){
+        if(filePath != null && !filePath.trim().isEmpty()){
 
-            String fileName = file.getName().toLowerCase(Locale.ROOT);
-
-            if(fileName.endsWith(".mp3")||fileName.endsWith(".wav")){
-
-                this.songFile = file;
-
-            }else{
-                throw new IllegalArgumentException("Invalid file type in name.");
-            }
-
+            this.songFilePath = filePath;
         }else{
-            throw new IllegalArgumentException("Invalid file.");
+            throw new IllegalArgumentException("Invalid File.");
         }
     }
 
-    public File getSongFile(){
+    public String getSongFilePath(){
 
-        return songFile;
+        return songFilePath;
     }
 
+
+
+    public void setId(int id) {
+
+        if(id > 0) {
+
+            this.id = id;
+        }else{
+            throw new IllegalArgumentException("Invalid id.");
+        }
+    }
+
+
+    public int getId() {
+
+        return id;
+
+    }
 
 }
