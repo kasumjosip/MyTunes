@@ -1,7 +1,6 @@
 package com.jk.mytunes.be;
 
 
-
 public class Song {
 
     private String title;
