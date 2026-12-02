@@ -109,7 +109,7 @@ public class Song {
 
             this.songFilePath = filePath;
         }else{
-            throw new IllegalArgumentException("Invalid File.");
+            throw new IllegalArgumentException("Invalid File path.");
         }
     }
 

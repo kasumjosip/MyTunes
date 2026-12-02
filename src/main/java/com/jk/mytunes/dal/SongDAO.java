@@ -11,7 +11,7 @@ import java.util.List;
 
 public class SongDAO {
 
-    private DatabaseConnection databaseConnection = new DatabaseConnection();
+    private final DatabaseConnection databaseConnection = new DatabaseConnection();
 
 
     public void createSong(Song song) throws SQLException {
