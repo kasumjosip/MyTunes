@@ -90,7 +90,7 @@ public class Song {
 
             this.durationInSec = duration;
         }else{
-            throw new IllegalArgumentException("Invalid time.");
+            throw new IllegalArgumentException("Duration cannot be negative.");
         }
     }
 
