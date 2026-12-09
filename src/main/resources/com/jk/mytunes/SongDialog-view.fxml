@@ -91,7 +91,7 @@
          </font>
       </TextField>
       <Button fx:id="btnBrowse" layoutX="501.0" layoutY="394.0" mnemonicParsing="false" onAction="#onBtnBrowseClicked" prefHeight="44.0" prefWidth="77.0" text="Choose File" />
-      <Button fx:id="btnCancel" layoutX="432.0" layoutY="449.0" mnemonicParsing="false" onAction="#onBtnCancelClicked" prefHeight="38.0" prefWidth="69.0" text="Cancle" textFill="#cd1a1a" />
+      <Button fx:id="btnCancel" layoutX="432.0" layoutY="449.0" mnemonicParsing="false" onAction="#onBtnCancelClicked" prefHeight="38.0" prefWidth="69.0" text="Cancel" textFill="#cd1a1a" />
       <Button fx:id="btnSave" layoutX="509.0" layoutY="449.0" mnemonicParsing="false" onAction="#onBtnSaveClicked" prefHeight="38.0" prefWidth="69.0" text="Save" textFill="#2d9017" />
       <Label fx:id="lblTitleError" layoutX="172.0" layoutY="177.0" textFill="#d32929">
          <font>
