@@ -5,7 +5,6 @@ import com.jk.mytunes.bll.SongManager;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -13,50 +12,45 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
-
 import java.io.IOException;
 import java.sql.SQLException;
+import java.util.Locale;
 
+/*
+ * Controls the main MyTunes application window.
+ * Handles user interactions with the song library, including displaying,
+ * filtering, creating, editing and deleting songs.
+ */
 public class MyTunesController {
 
     @FXML
     private Label lblError;
     @FXML
-    private TableView tblVwSongsInPlaylist;
-    @FXML
-    private TableView tblVwPlaylist;
-    @FXML
-    private TableColumn tblClmName;
-    @FXML
-    private TableColumn tblClmSong;
-    @FXML
-    private TableColumn tblClmTime;
-    @FXML
     private TableView<Song> tblVwAllSongs;
     @FXML
     private TableColumn<Song, String> tblClmTitle;
     @FXML
-    private TableColumn<Song, String>tblClmArtist;
+    private TableColumn<Song, String> tblClmArtist;
     @FXML
-    private TableColumn<Song, String>tblClmCategory;
+    private TableColumn<Song, String> tblClmCategory;
     @FXML
-    private TableColumn<Song, String>tblClmDuration;
+    private TableColumn<Song, String> tblClmDuration;
     @FXML
     private TextField filterTxtBox;
     @FXML
     private Button btnFilterSongs;
-    @FXML
-    private Button btnNewSong;
-    @FXML
-    private Button btnEditSong;
-    @FXML
-    private Button btnDeleteSong;
+
 
     private final SongManager songManager = new SongManager();
-    private ObservableList<Song> allSongs = FXCollections.observableArrayList();
+    private final ObservableList<Song> allSongs = FXCollections.observableArrayList();
+    private boolean filterActive = false;
 
+    /*
+     * Initializes the main window.
+     * Configures the song table and loads the songs from the database.
+     */
     @FXML
-    private void initialize() {
+    private void initialize(){
 
         configureAllSongsTable();
 
@@ -70,81 +64,90 @@ public class MyTunesController {
 
     }
 
-
-
+    /*
+     * Filters the song table by title or artist.
+     * The button switches between applying the filter and clearing it.
+     */
     @FXML
-    private void onBtnFilterSongsClicked(ActionEvent actionEvent) {
- 
-        String query = filterTxtBox.getText().trim().toLowerCase();
+    private void onBtnFilterSongsClicked(){
 
+        lblError.setText("");
+        String query = filterTxtBox.getText().trim().toLowerCase(Locale.ROOT);
 
+        if(!filterActive){
 
-        if(btnFilterSongs.getText().equals("Filter")){
+            ObservableList<Song> filteredSongs = FXCollections.observableArrayList();
 
-            updateFilterButton();
-            ObservableList<Song> filteredSongs= FXCollections.observableArrayList();
+            for(Song song : allSongs){
 
-            for(Song filtered : allSongs){
+                String title = song.getTitle().toLowerCase(Locale.ROOT);
+                String artist = song.getArtist().toLowerCase(Locale.ROOT);
 
-                String title = filtered.getTitle().trim().toLowerCase();
-                String artist = filtered.getArtist().trim().toLowerCase();
+                if(title.contains(query) || artist.contains(query)){
 
-
-                if(title.contains(query)|| artist.contains(query)){
-
-                    filteredSongs.add(filtered);
+                    filteredSongs.add(song);
                 }
-
             }
 
             tblVwAllSongs.setItems(filteredSongs);
-
-
-        }else{
-
-            tblVwAllSongs.setItems(allSongs);
-            updateFilterButton();
-        }
-
-    }
-
-    private void updateFilterButton(){
-
-        if(btnFilterSongs.getText().equals("Filter")){
-
+            filterActive = true;
             btnFilterSongs.setText("Clear");
+
         }else{
-
-            btnFilterSongs.setText("Filter");
+            clearFilter();
         }
+    }
 
+    /*
+     * Clears the active filter and restores the complete song list.
+     * Resets the filter input, button text and filter state.
+     */
+    private void clearFilter(){
+
+        filterActive = false;
+        btnFilterSongs.setText("Filter");
+        filterTxtBox.clear();
+        tblVwAllSongs.setItems(allSongs);
 
     }
 
-
-
+    /*
+     * Opens the song dialog in creation mode.
+     */
     @FXML
-    private void onBtnNewSongClicked(ActionEvent actionEvent) {
+    private void onBtnNewSongClicked(){
 
+        lblError.setText("");
         openSongDialog(null,false);
     }
 
+    /*
+     * Opens the song dialog in edit mode for the selected song.
+     * Displays an error if no song has been selected.
+     */
     @FXML
-    private void onBtnEditSongClicked(ActionEvent actionEvent) {
+    private void onBtnEditSongClicked(){
 
-        Song selected = tblVwAllSongs.getSelectionModel().getSelectedItem();
+        lblError.setText("");
+        Song selectedSong = tblVwAllSongs.getSelectionModel().getSelectedItem();
 
-        if(selected != null){
+        if(selectedSong != null){
 
-            openSongDialog( selected, true);
+            openSongDialog(selectedSong, true);
         }else{
+
             lblError.setText("Song not selected.");
         }
     }
 
+    /*
+     * Deletes the selected song after user confirmation.
+     * Refreshes the song table and clears any active filter after deletion.
+     */
     @FXML
-    private void onBtnDeleteSongClicked(ActionEvent actionEvent) {
+    private void onBtnDeleteSongClicked(){
 
+        lblError.setText("");
         Song selected = tblVwAllSongs.getSelectionModel().getSelectedItem();
 
         if(selected != null){
@@ -155,29 +158,28 @@ public class MyTunesController {
 
             confirmation.showAndWait();
 
-            if (confirmation.getResult() == ButtonType.OK) {
+            if(confirmation.getResult() == ButtonType.OK){
 
                 try{
                     songManager.deleteSong(selected);
                     refreshAllSongs();
-                    lblError.setText("");
+                    clearFilter();
 
-
-            }catch(SQLException e) {
+                }catch(SQLException e){
 
                     lblError.setText("Could not delete song from database.");
-
                 }
             }
 
-        } else {
+        }else{
             lblError.setText("Song not selected.");
         }
 
     }
 
-
-
+    /*
+     * Configures how each song attribute is displayed in the corresponding table column.
+     */
     private void configureAllSongsTable(){
 
         tblClmTitle.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getTitle()));
@@ -185,37 +187,47 @@ public class MyTunesController {
         tblClmCategory.setCellValueFactory(cellData -> new SimpleStringProperty(cellData.getValue().getCategory()));
         tblClmDuration.setCellValueFactory(cellData -> new SimpleStringProperty(formatDuration(cellData.getValue().getDuration())));
 
-
-
-
     }
 
-    private void refreshAllSongs() throws SQLException {
+    /*
+     * Retrieves the latest song data from the business logic layer.
+     * Updates the observable list and connects it to the song table.
+     */
+    private void refreshAllSongs() throws SQLException{
 
         allSongs.setAll(songManager.getAllSongs());
         tblVwAllSongs.setItems(allSongs);
 
     }
 
+
+    /*
+     * Converts a duration in seconds into a minutes:seconds display format.
+     */
     private String formatDuration(int duration){
 
-        int min = duration / 60;
-        int sec = duration % 60;
+        int minutes = duration / 60;
+        int seconds = duration % 60;
 
-        return  String.format("%02d:%02d", min,sec);
+        return String.format("%02d:%02d", minutes, seconds);
     }
 
+    /*
+     * Opens the song dialog for creating or editing a song.
+     * Passes the selected song and operation mode to the dialog controller.
+     * Refreshes the song table after the dialog closes.
+     */
     private void openSongDialog(Song selected, boolean edit){
 
-        try {
+        try{
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/jk/mytunes/SongDialog-view.fxml"));
 
             Parent root = loader.load();
             SongDialogController controller = loader.getController();
             controller.setMode(edit);
 
-            if(selected != null) {
-                controller.populateTxtFields(selected);
+            if(selected != null){
+                controller.populateFields(selected);
             }
 
             Stage stage = new Stage();
@@ -223,14 +235,14 @@ public class MyTunesController {
             stage.setScene(new Scene(root));
             stage.showAndWait();
             refreshAllSongs();
+            clearFilter();
 
+        }catch(IOException e){
 
-        }catch(IOException e) {
-            e.printStackTrace();
-        } catch (SQLException e) {
+            lblError.setText("Could not open the song dialog.");
+        }catch(SQLException e){
+
             lblError.setText("Could not load songs from database.");
         }
-
-
     }
 }
